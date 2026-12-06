@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html class="animate-0" lang="zh-CN">
+
+<head>
+  <title>图片压缩</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在浏览器中私密地压缩、转换图片，支持 JPG、PNG、WebP、HEIC、AVIF、GIF、TIFF、ICO 等格式，自动剥离 EXIF。">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+
+  <script src="/theme-init.js?v=20261204"></script>
+
+  <link rel="stylesheet" type="text/css" href="/design-system.css?v=20261208">
+  <link rel="stylesheet" type="text/css" href="./assets/css/fonts.css">
+  <link rel="stylesheet" type="text/css" href="./assets/css/variables.css">
+  <link rel="stylesheet" type="text/css" href="./assets/css/style.css">
+
+  <!-- 统一 Eyu 中性极简视觉覆盖（严格双主题一致，零重度模糊滤镜） -->
+  <style>
+    body {
+      background: var(--ds-bg) !important;
+      color: var(--ds-text-primary) !important;
+      font-family: var(--ds-font-sans) !important;
+    }
+
+    .body-tint-bottom {
+      display: none !important;
+    }
+
+    .ds-topbar .hidden {
+      display: none !important;
+    }
+
+    .ds-topbar a.ds-btn--ghost {
+      border: 1px solid transparent !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      text-decoration: none !important;
+    }
+
+    .ds-topbar a.ds-btn--ghost:hover {
+      background: var(--ds-surface-subtle) !important;
+      border-color: transparent !important;
+    }
+
+    .content {
+      max-width: 1040px !important;
+      padding-top: 36px !important;
+    }
+
+    .drop-zone,
+    .image-options-container,
+    .image-output-container {
+      background: var(--ds-surface) !important;
+      border-radius: 16px !important;
+      border: 1px solid var(--ds-border) !important;
+      box-shadow: var(--ds-shadow-xs) !important;
+      backdrop-filter: none !important;
+    }
+
+    .drop-zone {
+      border-style: dashed !important;
+      border-width: 1.5px !important;
+      transition: border-color 180ms var(--ds-ease), background-color 180ms var(--ds-ease) !important;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--ds-border-strong) !important;
+      background: var(--ds-surface-subtle) !important;
+    }
+
+    .drop-zone__border-dashed,
+    .drop-zone__cell-grid,
+    .drop-zone__shade,
+    .drop-zone__shade-top,
+    .drop-zone__sheen,
+    .drop-zone__vignette-outer,
+    .drop-zone__vignette-inner,
+    .drop-zone-content__border-top-fade,
+    .drop-zone-content__border {
+      display: none !important;
+    }
+
+    .drop-zone-content__actions-description {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      margin-top: 6px !important;
+      opacity: 1 !important;
+    }
+
+    .drop-zone-content__actions-description span {
+      padding: 3px 9px !important;
+      border-radius: 9999px !important;
+      border: 1px solid var(--ds-border) !important;
+      background: var(--ds-surface-subtle) !important;
+      color: var(--ds-text-secondary) !important;
+      opacity: 1 !important;
+      font-size: 0.72rem !important;
+      font-weight: 500 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.03em !important;
+    }
+
+    .button-card-radio {
+      border-radius: 12px !important;
+      transition: border-color 150ms var(--ds-ease), background-color 150ms var(--ds-ease) !important;
+    }
+
+    .button-card-radio--is-selected {
+      border-color: var(--ds-accent) !important;
+    }
+
+    .button-cta.button-primary {
+      background-color: var(--ds-accent) !important;
+      border-color: var(--ds-accent) !important;
+      color: var(--ds-accent-fg) !important;
+      transition: transform 150ms var(--ds-ease), background-color 150ms var(--ds-ease) !important;
+    }
+
+    .button-cta.button-primary:hover {
+      background-color: var(--ds-accent-hover) !important;
+      border-color: var(--ds-accent-hover) !important;
+    }
+
+    .button-cta.button-primary:active {
+      transform: scale(0.985);
+    }
+
+    .button-cta.button-secondary {
+      background-color: var(--ds-surface) !important;
+      border-color: var(--ds-border) !important;
+      color: var(--ds-text-primary) !important;
+    }
+
+    .button-cta.button-secondary:hover {
+      background-color: var(--ds-surface-subtle) !important;
+      border-color: var(--ds-border-strong) !important;
+    }
+
+    .segmented-control--is-selected .segmented-control__text {
+      color: var(--ds-text-primary) !important;
+      font-weight: 600 !important;
+    }
+
+    .slider-fill,
+    .slider-thumb {
+      background-color: var(--ds-accent) !important;
+    }
+
+    .maz-footer {
+      border-top: 1px solid var(--ds-border);
+      margin-top: 56px;
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--ds-text-muted);
+      font-size: 0.8125rem;
+    }
+
+    .maz-footer a {
+      color: var(--ds-text-secondary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .maz-footer a:hover {
+      color: var(--ds-text-primary);
+    }
+
+    /* Scenario Presets Bar */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--ds-border);
+      background: var(--ds-surface);
+      color: var(--ds-text-primary);
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--ds-font-sans);
+      transition: border-color 150ms var(--ds-ease), background-color 150ms var(--ds-ease);
+    }
+
+    .preset-btn:hover {
+      background: var(--ds-surface-subtle);
+      border-color: var(--ds-border-strong);
+    }
+
+    .preset-btn.is-active {
+      border-color: var(--ds-accent);
+      background: var(--ds-surface-subtle);
+      box-shadow: inset 0 0 0 1px var(--ds-accent);
+    }
+
+    .preset-btn__title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ds-text-primary);
+    }
+
+    .preset-btn__desc {
+      font-size: 0.75rem;
+      color: var(--ds-text-secondary);
+      line-height: 1.4;
+    }
+
+    .image-output__item-thumbnail.is-clickable {
+      cursor: zoom-in;
+    }
+
+    /* Before / After Split Comparison Dialog */
+    dialog.compare-dialog {
+      width: min(920px, calc(100vw - 28px));
+      max-width: 920px;
+      max-height: calc(100vh - 32px);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--ds-border);
+      background: var(--ds-surface);
+      color: var(--ds-text-primary);
+      overflow: auto;
+    }
+
+    dialog.compare-dialog::backdrop {
+      background: rgba(9, 9, 11, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .compare-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .compare-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--ds-text-secondary);
+    }
+
+    .compare-stage {
+      --split: 50%;
+      position: relative;
+      width: 100%;
+      max-height: 62vh;
+      min-height: 240px;
+      border-radius: 12px;
+      border: 1px solid var(--ds-border);
+      background-color: var(--ds-surface-subtle);
+      background-image:
+        linear-gradient(45deg, rgba(128,128,128,0.12) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(128,128,128,0.12) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.12) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.12) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compare-img {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .compare-img--before {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+      transform: translateX(-1px);
+      pointer-events: none;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: var(--split);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: rgba(24, 24, 27, 0.88);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .compare-pill {
+      position: absolute;
+      top: 10px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: rgba(9, 9, 11, 0.72);
+      color: #fafafa;
+      font-size: 0.74rem;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .compare-pill--left { left: 10px; }
+    .compare-pill--right { right: 10px; }
+
+    .compare-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .compare-slider-wrap {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--ds-text-secondary);
+    }
+
+    .compare-slider-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--ds-accent);
+      cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      .preset-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.json">
+</head>
+
+<body>
+  <a class="ds-skip-link" href="#main-content">跳至主要内容</a>
+  <div class="body-tint-bottom"></div>
+
+  <header class="ds-topbar">
+    <div class="ds-topbar__inner">
+      <div class="ds-topbar__left">
+        <a class="ds-home-btn" href="/" aria-label="返回首页" title="返回首页">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="5" height="5" rx="1.2" fill="currentColor"/>
+            <rect x="9" y="2" width="5" height="5" rx="1.2" fill="currentColor" opacity="0.45"/>
+            <rect x="2" y="9" width="5" height="5" rx="1.2" fill="currentColor" opacity="0.45"/>
+            <rect x="9" y="9" width="5" height="5" rx="1.2" fill="currentColor"/>
+          </svg>
+        </a>
+        <span class="ds-crumb-slash" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10.5 2.5L5.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </span>
+        <div class="ds-menu ds-app-switcher">
+          <button class="ds-app-trigger" type="button" aria-label="切换应用">
+            <span class="ds-app-trigger__icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </span>
+            <span class="ds-app-trigger__name">图片压缩</span>
+            <svg class="ds-app-trigger__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ds-topbar__right">
+        <button id="theme-toggle" class="ds-icon-btn" type="button" aria-label="切换浅色或深色主题" title="切换浅色或深色主题">
+          <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="content">
+    <div class="drop-zone" id="compressDropZone">
+      <div class="drop-zone__border-dashed"></div>
+      <div class="drop-zone__cell-grid"></div>
+      <div class="drop-zone__vignette-outer"></div>
+      <div class="drop-zone__vignette-inner"></div>
+      <div class="drop-zone__shade"></div>
+      <div class="drop-zone__shade-top"></div>
+      <div class="drop-zone__sheen"></div>
+
+      <div class="drop-zone-content">
+        <div class="drop-zone-content__border-top-fade"></div>
+        <div class="drop-zone-content__border"></div>
+        
+        <div id="dropZoneActions" class="drop-zone-content__actions">
+          <div class="flex flex-col items-center gap-3xs w-100">
+            <svg width="48" height="48" style="stroke: currentcolor" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" d="M3.00005 17.0001C3 16.9355 3 16.8689 3 16.8002V7.2002C3 6.08009 3 5.51962 3.21799 5.0918C3.40973 4.71547 3.71547 4.40973 4.0918 4.21799C4.51962 4 5.08009 4 6.2002 4H17.8002C18.9203 4 19.4801 4 19.9079 4.21799C20.2842 4.40973 20.5905 4.71547 20.7822 5.0918C21 5.5192 21 6.07899 21 7.19691V16.8031C21 17.2881 21 17.6679 20.9822 17.9774M3.00005 17.0001C3.00082 17.9884 3.01337 18.5058 3.21799 18.9074C3.40973 19.2837 3.71547 19.5905 4.0918 19.7822C4.5192 20 5.07899 20 6.19691 20H17.8036C18.9215 20 19.4805 20 19.9079 19.7822C20.2842 19.5905 20.5905 19.2837 20.7822 18.9074C20.9055 18.6654 20.959 18.3813 20.9822 17.9774M3.00005 17.0001L7.76798 11.4375L7.76939 11.436C8.19227 10.9426 8.40406 10.6955 8.65527 10.6064C8.87594 10.5282 9.11686 10.53 9.33643 10.6113C9.58664 10.704 9.79506 10.9539 10.2119 11.4541L12.8831 14.6595C13.269 15.1226 13.463 15.3554 13.6986 15.4489C13.9065 15.5313 14.1357 15.5406 14.3501 15.4773C14.5942 15.4053 14.8091 15.1904 15.2388 14.7607L15.7358 14.2637C16.1733 13.8262 16.3921 13.6076 16.6397 13.5361C16.8571 13.4734 17.0896 13.4869 17.2988 13.5732C17.537 13.6716 17.7302 13.9124 18.1167 14.3955L20.9822 17.9774M20.9822 17.9774L21 17.9996M15 10C14.4477 10 14 9.55228 14 9C14 8.44772 14.4477 8 15 8C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z"></path></svg>
+            <div class="flex flex-col items-center gap-3xs w-100">
+              <div class="drop-zone-content__actions-title">拖放或粘贴图片</div>
+              <div class="drop-zone-content__actions-description">
+                <span>jpg</span><span>png</span><span>webp</span><span>heic</span><span>avif</span><span>tiff</span><span>gif</span><span>svg</span><span>ico</span>
+              </div>
+            </div>
+          </div>
+          <button class="button-cta button-secondary">
+            <svg height="16" stroke-linejoin="round" viewBox="0 0 16 16" width="16" style="color: currentcolor;"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 7.5V12.5C14.5 13.0523 14.0523 13.5 13.5 13.5H2.5C1.94772 13.5 1.5 13.0523 1.5 12.5V7.5H14.5ZM14.5 6V4H8.83333C8.29241 4 7.76607 3.82456 7.33333 3.5L6 2.5H1.5V6H14.5ZM0 1H1.5H6.16667C6.38304 1 6.59357 1.07018 6.76667 1.2L8.23333 2.3C8.40643 2.42982 8.61696 2.5 8.83333 2.5H14.5H16V4V12.5C16 13.8807 14.8807 15 13.5 15H2.5C1.11929 15 0 13.8807 0 12.5V2.5V1Z" fill="currentColor"></path></svg>
+            浏览
+          </button>
+        </div>
+
+        <div class="progress-container hidden">
+          <div id="compressProgressQueueCount"></div>
+          <div id="compressProgressTrack"><div id="compressProgressBar"></div></div>
+          <div id="compressProgressText" data-progress="0"></div>
+          <div id="compressAbort" class="mt-sm hidden">
+            <button id="compressAbortButton" type="button" class="button-cta button-secondary">取消</button>
+          </div>
+        </div>
+        <input id="compress" type="file" accept=".svg, .gif, .jpg, .jpeg, .png, .webp, .heic, .heif, .avif, .jxl, .ico, .tiff" multiple />
+      </div>
+    </div>
+
+    <nav class="nav-subpage">
+      <div class="segmented-control-group h6" id="selectSettingsSubpage" data-elevation="2">
+        <div class="segmented-control segmented-control--is-selected" data-subpage="settings">
+          <div class="segmented-control__selected-item"></div>
+          <div class="segmented-control__text">
+            <svg height="20" width="20" stroke-linejoin="round" style="color:currentColor" viewBox="0 0 16 16" ><path fill-rule="evenodd" clip-rule="evenodd" d="M10.75 5.5C11.7165 5.5 12.5 4.7165 12.5 3.75C12.5 2.7835 11.7165 2 10.75 2C9.7835 2 9 2.7835 9 3.75C9 4.7165 9.7835 5.5 10.75 5.5ZM10.75 0.75C12.1479 0.75 13.3225 1.70608 13.6555 3H15.25H16V4.5H15.25H13.6555C13.3225 5.79392 12.1479 6.75 10.75 6.75C9.35212 6.75 8.17754 5.79392 7.84451 4.5H0.75H0V3H0.75H7.84451C8.17754 1.70608 9.35212 0.75 10.75 0.75ZM15.25 13H16V11.5H15.25L8.15549 11.5C7.82245 10.2061 6.64788 9.25 5.25 9.25C3.85212 9.25 2.67755 10.2061 2.34451 11.5H0.75H0V13H0.75H2.34451C2.67755 14.2939 3.85212 15.25 5.25 15.25C6.64788 15.25 7.82246 14.2939 8.15549 13L15.25 13ZM7 12.2513C7 12.2509 7 12.2504 7 12.25C7 12.2496 7 12.2491 7 12.2487C6.99929 11.2828 6.21606 10.5 5.25 10.5C4.2835 10.5 3.5 11.2835 3.5 12.25C3.5 13.2165 4.2835 14 5.25 14C6.21606 14 6.99929 13.2172 7 12.2513Z" fill="currentColor"></path></svg>
+            设置
+          </div>
+          <input type="radio" name="settingsSubpage" value="settings" class="hidden" checked>
+        </div>
+        <div class="segmented-control" id="subpageOutput" data-subpage="output" data-count="0">
+          <div class="segmented-control__text">
+            <svg width="24" height="24" style="stroke: currentcolor" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.00005 18.0001C3 17.9355 3 17.8689 3 17.8002V6.2002C3 5.08009 3 4.51962 3.21799 4.0918C3.40973 3.71547 3.71547 3.40973 4.0918 3.21799C4.51962 3 5.08009 3 6.2002 3H17.8002C18.9203 3 19.4801 3 19.9079 3.21799C20.2842 3.40973 20.5905 3.71547 20.7822 4.0918C21 4.5192 21 5.07899 21 6.19691V17.8031C21 18.2881 21 18.6679 20.9822 18.9774M3.00005 18.0001C3.00082 18.9884 3.01337 19.5058 3.21799 19.9074C3.40973 20.2837 3.71547 20.5905 4.0918 20.7822C4.5192 21 5.07899 21 6.19691 21H17.8036C18.9215 21 19.4805 21 19.9079 20.7822C20.2842 20.5905 20.5905 20.2837 20.7822 19.9074C20.9055 19.6654 20.959 19.3813 20.9822 18.9774M3.00005 18.0001L7.76798 12.4375L7.76939 12.436C8.19227 11.9426 8.40406 11.6955 8.65527 11.6064C8.87594 11.5282 9.11686 11.53 9.33643 11.6113C9.58664 11.704 9.79506 11.9539 10.2119 12.4541L12.8831 15.6595C13.269 16.1226 13.463 16.3554 13.6986 16.4489C13.9065 16.5313 14.1357 16.5406 14.3501 16.4773C14.5942 16.4053 14.8091 16.1904 15.2388 15.7607L15.7358 15.2637C16.1733 14.8262 16.3921 14.6076 16.6397 14.5361C16.8571 14.4734 17.0896 14.4869 17.2988 14.5732C17.537 14.6716 17.7302 14.9124 18.1167 15.3955L20.9822 18.9774M20.9822 18.9774L21 18.9996M15 9C14.4477 9 14 8.55228 14 8C14 7.44772 14.4477 7 15 7C15.5523 7 16 7.44772 16 8C16 8.55228 15.5523 9 15 9Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>
+              图片
+              <span class="badge">
+                <span id="compressedImageCount" class="badge-text">0</span>
+              </span>
+            </span>
+          </div>
+          <input type="radio" name="settingsSubpage" value="output" class="hidden">
+        </div>
+      </div>
+    </nav>
+
+    <section class="image-subpage-container">
+      <div class="image-subpage">
+        
+        <div class="image-options-container" data-elevation="2">
+          <div class="image-subpage-title-container">
+            <h2 class="h4">设置</h2>
+            <div class="image-subpage-title-description">所有图片在您的设备上本地处理，确保隐私安全。</div>
+          </div>
+
+          <div id="presetMethodGroup" class="form-group mb-lg">
+            <div class="form-group__label-content">
+              <label class="form-group__label-text">场景预设</label>
+            </div>
+            <div class="form-group__input-content">
+              <div class="preset-grid">
+                <button type="button" class="preset-btn" data-preset="blog" aria-pressed="false">
+                  <span class="preset-btn__title">博客 / 网页配图</span>
+                  <span class="preset-btn__desc">WebP · 限宽 1920px · 质量 80%</span>
+                </button>
+                <button type="button" class="preset-btn" data-preset="tiny" aria-pressed="false">
+                  <span class="preset-btn__title">极致小体积</span>
+                  <span class="preset-btn__desc">目标 ≤ 200 KB · WebP · 限宽 1600px</span>
+                </button>
+                <button type="button" class="preset-btn" data-preset="exif" aria-pressed="false">
+                  <span class="preset-btn__title">仅去隐私 EXIF</span>
+                  <span class="preset-btn__desc">原格式 · 原始尺寸 · 质量 95% 清除 GPS</span>
+                </button>
+                <button type="button" class="preset-btn" data-preset="avatar" aria-pressed="false">
+                  <span class="preset-btn__title">证件 / 头像缩放</span>
+                  <span class="preset-btn__desc">JPG · 限宽 800px · 质量 88%</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="compressMethodGroup" class="form-group">
+            <div class="form-group__label-content">
+              <label class="form-group__label-text">优化方式</label>
+            </div>
+            <div class="form-group__input-content">
+              <div class="button-card-radio-group">
+                <div class="button-card-radio button-card-radio--is-selected" data-compress-method="quality">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">设置图片质量</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="compressMethod" value="quality" checked>
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description">
+                      <div class="button-card-radio__description-text">数值越高保留细节越多，数值越低文件体积更小。</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="button-card-radio" data-compress-method="limitWeight">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">限制文件大小</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="compressMethod" value="limitWeight">
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description">
+                      <div class="button-card-radio__description-text">尝试将图片压缩至目标文件大小。</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="qualityField" class="form-group hidden">
+            <div class="form-group__label-content"><label class="form-group__label-text" for="quality"></label></div>
+            <div class="form-group__input-content">
+              <div class="fade-in-up w-100">
+                <label class="mb-2xs">质量</label>
+                <div class="flex items-center gap-sm flex-wrap">
+                  <div class="form-field-container form-field-container--suffix">
+                    <input type="number" id="quality" name="quality" value="80" min="0" max="100" step="1" />
+                    <label for="quality" class="form-field-suffix">%</label>
+                  </div>
+                  <div class="slider-track flex-1" id="qualitySlider">
+                    <div class="slider-fill"></div>
+                    <div class="slider-thumb"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="limitWeightField" class="form-group hidden">
+            <div class="form-group__label-content"><label class="form-group__label-text" for="maxWeight"></label></div>
+            <div class="form-group__input-content">
+              <div class="fade-in-up w-100">
+                <label class="mb-2xs">目标文件大小</label>
+                <div class="form-field-container">
+                  <div class="flex flex-wrap gap-xs w-100">
+                    <div class="flex-1" style="min-width:200px">
+                      <div class="form-field-container form-field-container--suffix w-100">
+                        <input type="number" id="limitWeight" name="limitWeight" value="2" step="0.1" class="w-100" />
+                        <label for="limitWeight" class="form-field-suffix" data-suffix="MB">MB</label>
+                      </div>
+                    </div>
+                    <div class="flex-1" style="min-width:200px">
+                      <select id="limitWeightUnit" class="w-100">
+                        <option value="MB">兆字节 (MB)</option>
+                        <option value="KB">千字节 (KB)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group mt-lg">
+            <div class="form-group__label-content"><label class="form-group__label-text" for="limitDimensions">尺寸</label></div>
+            <div class="form-group__input-content">
+              <div id="dimensionsMethodGroup" class="button-card-radio-group">
+                <div class="button-card-radio button-card-radio--is-selected" data-dimension-method="original">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">保留原始尺寸</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="dimensionMethod" value="original" checked>
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description"><div class="button-card-radio__description-text">不修改图片的宽和高。</div></div>
+                  </div>
+                </div>
+                <div class="button-card-radio" data-dimension-method="limit">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">限制尺寸</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="dimensionMethod" value="limit">
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description"><div class="button-card-radio__description-text">限制图片的宽度和高度。</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group hidden" id="resizeDimensionsField">
+            <div class="form-group__label-content"><label class="form-group__label-text" for="limitDimensions"></label></div>
+            <div class="form-group__input-content">
+              <div class="fade-in-up w-100">
+                <label class="mb-2xs">限制尺寸</label>
+                <div class="form-field-container form-field-container--suffix">
+                  <input type="number" id="limitDimensions" name="limitDimensions" value="1200" step="50" class="w-100" />
+                  <label for="limitDimensions" class="form-field-suffix">px</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="formatMethodGroup" class="form-group mt-lg">
+            <div class="form-group__label-content"><label class="form-group__label-text">转换为</label></div>
+            <div class="form-group__input-content">
+              <div class="button-card-radio-group">
+                <div class="button-card-radio button-card-radio--is-selected basis-full" data-convert-method="default">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">默认</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="formatSelect" value="default" checked>
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description">
+                      <div class="button-card-radio__description-text">
+                        <div class="flex flex-col gap-3xs">
+                          <div>• JPG, PNG, WebP, ICO → 无更改.</div>
+                          <div>• HEIC, AVIF, TIFF, GIF, SVG → PNG.</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="button-card-radio" data-convert-method="image/jpeg">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">JPG</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="formatSelect" value="image/jpeg">
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description"><div class="button-card-radio__description-text">对大幅照片和图片有效减小体积，略有画质损失。</div></div>
+                  </div>
+                </div>
+                <div class="button-card-radio" data-convert-method="image/png">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">PNG</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="formatSelect" value="image/png">
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description"><div class="button-card-radio__description-text">保留图像清晰度、颜色和透明通道，但可能导致较大文件。</div></div>
+                  </div>
+                </div>
+                <div class="button-card-radio" data-convert-method="image/webp">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">WebP</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="formatSelect" value="image/webp">
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description"><div class="button-card-radio__description-text">保留良好细节和透明度，在低质量设置下可能轻微影响颜色。</div></div>
+                  </div>
+                </div>
+                <div class="button-card-radio" data-convert-method="image/vnd.microsoft.icon">
+                  <div class="button-card-radio__content">
+                    <div class="flex gap-sm w-100">
+                      <label class="button-card-radio__label">ICO</label>
+                      <div class="button-card-radio__radio-input">
+                        <div class="button-card-radio__radio-icon"></div>
+                        <input class="hidden" type="radio" name="formatSelect" value="image/vnd.microsoft.icon">
+                      </div>
+                    </div>
+                    <div class="button-card-radio__description"><div class="button-card-radio__description-text">主要用于网站收藏图标和 Windows 文件图标</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="outputDownloadContainer" class="image-output-container" data-count="0" data-elevation="2">
+          <div class="image-subpage-title-container">
+            <div class="image-subpage-title-content">
+              <div class="image-subpage-title__text">
+                <h2 class="h4">图片</h2>
+                <div class="image-subpage-title-description">已优化完成的图片，可预览并下载。</div>
+              </div>
+              <div id="imageOutputActionsContainer" class="image-output__actions-container">
+                <button id="deleteAllImagesButton" type="button" class="button-cta button-secondary">
+                  <svg height="16" stroke-linejoin="round" viewBox="0 0 16 16" width="16" style="color: currentcolor;"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.75 2.75C6.75 2.05964 7.30964 1.5 8 1.5C8.69036 1.5 9.25 2.05964 9.25 2.75V3H6.75V2.75ZM5.25 3V2.75C5.25 1.23122 6.48122 0 8 0C9.51878 0 10.75 1.23122 10.75 2.75V3H12.9201H14.25H15V4.5H14.25H13.8846L13.1776 13.6917C13.0774 14.9942 11.9913 16 10.6849 16H5.31508C4.00874 16 2.92263 14.9942 2.82244 13.6917L2.11538 4.5H1.75H1V3H1.75H3.07988H5.25ZM4.31802 13.5767L3.61982 4.5H12.3802L11.682 13.5767C11.6419 14.0977 11.2075 14.5 10.6849 14.5H5.31508C4.79254 14.5 4.3581 14.0977 4.31802 13.5767Z" fill="currentColor"></path></svg>
+                  <span>删除全部</span>
+                </button>
+                <button id="downloadAllImagesButton" type="button" class="button-cta button-primary" aria-busy="false">
+                  <span class="flex aria-busy:visible">
+                    <svg width="16" height="16" style="fill: currentcolor;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><style>.spinner_z9k8{transform-origin:center;animation:spinner_StKS .75s infinite linear}@keyframes spinner_StKS{100%{transform:rotate(360deg)}}</style><path d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z" opacity=".25"/><path d="M12,4a8,8,0,0,1,7.89,6.7A1.53,1.53,0,0,0,21.38,12h0a1.5,1.5,0,0,0,1.48-1.75,11,11,0,0,0-21.72,0A1.5,1.5,0,0,0,2.62,12h0a1.53,1.53,0,0,0,1.49-1.3A8,8,0,0,1,12,4Z" class="spinner_z9k8"/></svg>
+                  </span>
+                  <span class="flex aria-busy:hidden">
+                    <svg height="16" stroke-linejoin="round" viewBox="0 0 16 16" width="16" style="color: currentcolor;"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.75 1V1.75V8.68934L10.7197 6.71967L11.25 6.18934L12.3107 7.25L11.7803 7.78033L8.70711 10.8536C8.31658 11.2441 7.68342 11.2441 7.29289 10.8536L4.21967 7.78033L3.68934 7.25L4.75 6.18934L5.28033 6.71967L7.25 8.68934V1.75V1H8.75ZM13.5 9.25V13.5H2.5V9.25V8.5H1V9.25V14C1 14.5523 1.44771 15 2 15H14C14.5523 15 15 14.5523 15 14V9.25V8.5H13.5V9.25Z" fill="currentColor"/></svg>
+                  </span>
+                  <span>下载全部</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="imageOutputEmptyState" class="image-output__empty-state is-active">
+            <div class="flex flex-col justify-center items-center gap-xs pt-3xl fade-in-up">
+              <svg width="64" height="64" style="stroke: currentcolor" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" d="M3.00005 17.0001C3 16.9355 3 16.8689 3 16.8002V7.2002C3 6.08009 3 5.51962 3.21799 5.0918C3.40973 4.71547 3.71547 4.40973 4.0918 4.21799C4.51962 4 5.08009 4 6.2002 4H17.8002C18.9203 4 19.4801 4 19.9079 4.21799C20.2842 4.40973 20.5905 4.71547 20.7822 5.0918C21 5.5192 21 6.07899 21 7.19691V16.8031C21 17.2881 21 17.6679 20.9822 17.9774M3.00005 17.0001C3.00082 17.9884 3.01337 18.5058 3.21799 18.9074C3.40973 19.2837 3.71547 19.5905 4.0918 19.7822C4.5192 20 5.07899 20 6.19691 20H17.8036C18.9215 20 19.4805 20 19.9079 19.7822C20.2842 19.5905 20.5905 19.2837 20.7822 18.9074C20.9055 18.6654 20.959 18.3813 20.9822 17.9774M3.00005 17.0001L7.76798 11.4375L7.76939 11.436C8.19227 10.9426 8.40406 10.6955 8.65527 10.6064C8.87594 10.5282 9.11686 10.53 9.33643 10.6113C9.58664 10.704 9.79506 10.9539 10.2119 11.4541L12.8831 14.6595C13.269 15.1226 13.463 15.3554 13.6986 15.4489C13.9065 15.5313 14.1357 15.5406 14.3501 15.4773C14.5942 15.4053 14.8091 15.1904 15.2388 14.7607L15.7358 14.2637C16.1733 13.8262 16.3921 13.6076 16.6397 13.5361C16.8571 13.4734 17.0896 13.4869 17.2988 13.5732C17.537 13.6716 17.7302 13.9124 18.1167 14.3955L20.9822 17.9774M20.9822 17.9774L21 17.9996M15 10C14.4477 10 14 9.55228 14 9C14 8.44772 14.4477 8 15 8C15.5523 8 16 8.44772 16 9C16 9.55228 15.5523 10 15 10Z"/></svg>
+              <div class="flex flex-col gap-2xs">
+                <h3 class="h5">尚未优化任何图片</h3>
+                <p>请上传上方图片进行优化，压缩完成后会显示在此处。</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="outputDownloadContent" class="image-output-content"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="compareDialog" class="compare-dialog" data-elevation="2" aria-labelledby="compareTitle">
+    <div class="compare-head">
+      <div>
+        <h2 id="compareTitle" class="compare-title">画质分屏对比</h2>
+        <div class="compare-meta-row">
+          <span id="compareMeta"></span>
+          <span id="compareSavedBadge" class="badge"></span>
+        </div>
+      </div>
+      <button id="compareCloseBtn" type="button" class="ds-btn ds-btn--sm">关闭</button>
+    </div>
+
+    <div id="compareStage" class="compare-stage">
+      <img id="compareAfterImg" class="compare-img" alt="压缩后图片">
+      <img id="compareBeforeImg" class="compare-img compare-img--before" alt="原始图片">
+      <span class="compare-pill compare-pill--left">原图</span>
+      <span class="compare-pill compare-pill--right">压缩后</span>
+      <div class="compare-divider" aria-hidden="true"></div>
+      <div class="compare-handle" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 3 12 9 6"/><polyline points="15 6 21 12 15 18"/></svg>
+      </div>
+    </div>
+
+    <div class="compare-controls">
+      <label class="compare-slider-wrap">
+        <span>拖动对比</span>
+        <input id="compareRange" type="range" min="0" max="100" value="50" aria-label="压缩前后分屏比例">
+        <strong id="compareSplitPct">50%</strong>
+      </label>
+      <div class="flex gap-2xs">
+        <button id="compareResetBtn" type="button" class="ds-btn ds-btn--sm">重置 50%</button>
+        <a id="compareDownloadBtn" class="ds-btn ds-btn--primary ds-btn--sm" href="#" download>下载压缩图</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="updateToast" class="toast hidden" data-elevation="3">
+    <div class="toast-content">
+      <div class="toast-title">有可用更新</div>
+      <div class="toast-message">刷新页面以更新应用。</div>
+    </div>
+    <div class="toast-actions">
+      <button id="updateToastSkipButton" type="button" class="button-cta button-secondary minw-auto">跳过</button>
+      <button id="updateToastRefreshButton" type="button" class="button-cta button-secondary minw-auto">刷新</button>
+    </div>
+  </div>
+
+  <footer class="maz-footer">
+    <span>所有图片均在本地浏览器中处理，不会上传至服务器</span>
+    <span aria-hidden="true"> · </span>
+    <span>基于开源项目 Mazanoke（<a href="./LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0 协议</a>）修改</span>
+    <span aria-hidden="true"> · </span>
+    <a href="https://github.com/meta-365/mazanoke-cn" target="_blank" rel="noopener noreferrer">开放源码 (GitHub)</a>
+  </footer>
+
+  <button id="backToTop" type="button" aria-label="返回顶部">
+    <svg height="16" stroke-linejoin="round" style="color:currentColor" viewBox="0 0 16 16" width="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.70711 1.39644C8.31659 1.00592 7.68342 1.00592 7.2929 1.39644L2.21968 6.46966L1.68935 6.99999L2.75001 8.06065L3.28034 7.53032L7.25001 3.56065V14.25V15H8.75001V14.25V3.56065L12.7197 7.53032L13.25 8.06065L14.3107 6.99999L13.7803 6.46966L8.70711 1.39644Z" fill="currentColor"/></svg>
+  </button>
+
+  <!-- heic-to.js (2.2MB) & libheif.js (1.8MB) are now lazy-loaded on demand when a HEIC/HEIF file is uploaded -->
+  <script defer src="/shared-shell.js?v=20261217"></script>
+  <script defer src="./assets/vendor/browser-image-compression.js"></script>
+  <script defer src="./assets/vendor/ico.js"></script>
+  <script defer src="./assets/vendor/png2ico.js"></script>
+  <script defer src="./assets/vendor/utif.js"></script>
+  <script defer src="./assets/vendor/jszip.js"></script>
+  <script defer src="./assets/js/global.js?v=1.2.2"></script>
+  <script defer src="./assets/js/utilities.js?v=1.2.2"></script>
+  <script defer src="./assets/js/helpers.js?v=1.2.2"></script>
+  <script defer src="./assets/js/ui.js?v=1.2.2"></script>
+  <script defer src="./assets/js/compression.js?v=1.2.2"></script>
+  <script defer src="./assets/js/download.js?v=1.2.2"></script>
+  <script defer src="./assets/js/presets.js?v=1.2.2"></script>
+  <script defer src="./assets/js/compare.js?v=1.2.2"></script>
+  <script defer src="./assets/js/events.js?v=1.2.2"></script>
+  <script defer src="./assets/js/pwa.js?v=1.2.3"></script>
+</body>
+</html>

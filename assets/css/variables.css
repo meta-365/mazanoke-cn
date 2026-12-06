@@ -1,0 +1,143 @@
+:root {
+  --text-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'geist', sans-serif;
+
+  --breakpoint-2xs: 480px;
+  --breakpoint-xs: 640px;
+  --breakpoint-sm: 768px;
+  --breakpoint-md: 1024px;
+  --breakpoint-lg: 1280px;
+  --breakpoint-xl: 1536px;
+  --breakpoint-2xl: 1920px;
+
+  --content-width: 100%;
+  --content-width-gutter: var(--space-lg);
+
+  --duration-multiplier: 1;
+  --duration-75: calc(75ms * var(--duration-multiplier));
+  --duration-100: calc(100ms * var(--duration-multiplier));
+  --duration-150: calc(150ms * var(--duration-multiplier));
+  --duration-200: calc(200ms * var(--duration-multiplier));
+  --duration-300: calc(300ms * var(--duration-multiplier));
+  --duration-400: calc(400ms * var(--duration-multiplier));
+  --duration-500: calc(500ms * var(--duration-multiplier));
+  --duration-600: calc(600ms * var(--duration-multiplier));
+  --duration-700: calc(700ms * var(--duration-multiplier));
+  --duration-800: calc(800ms * var(--duration-multiplier));
+  --duration-900: calc(900ms * var(--duration-multiplier));
+  --duration-1000: calc(1000ms * var(--duration-multiplier));
+  --duration-1200: calc(1200ms * var(--duration-multiplier));
+  --duration-1400: calc(1400ms * var(--duration-multiplier));
+  --duration-2000: calc(2000ms * var(--duration-multiplier));
+
+  --duration-hover: var(--duration-150);
+
+  --text-xs: clamp(0.7813rem, 0.7747rem + 0.0326vw, 0.8rem);
+  --text-sm: clamp(0.9375rem, 0.9158rem + 0.1087vw, 1rem);
+  --text-md: clamp(1.125rem, 1.0815rem + 0.2174vw, 1.25rem);
+  --text-lg: clamp(1.35rem, 1.2761rem + 0.3696vw, 1.5625rem);
+  --text-xl: clamp(1.62rem, 1.5041rem + 0.5793vw, 1.9531rem);
+  --text-2xl: clamp(1.944rem, 1.771rem + 0.8651vw, 2.4414rem);
+  --text-3xl: clamp(2.3328rem, 2.0827rem + 1.2504vw, 3.0518rem);
+  --text-4xl: clamp(2.7994rem, 2.4462rem + 1.7658vw, 3.8147rem);
+
+  --space-3xs: clamp(0.3125rem, 0.3125rem + 0vw, 0.3125rem);
+  --space-2xs: clamp(0.5625rem, 0.5408rem + 0.1087vw, 0.625rem);
+  --space-xs: clamp(0.875rem, 0.8533rem + 0.1087vw, 0.9375rem);
+  --space-sm: clamp(1.125rem, 1.0815rem + 0.2174vw, 1.25rem);
+  --space-md: clamp(1.6875rem, 1.6223rem + 0.3261vw, 1.875rem);
+  --space-lg: clamp(2.25rem, 2.163rem + 0.4348vw, 2.5rem);
+  --space-xl: clamp(3.375rem, 3.2446rem + 0.6522vw, 3.75rem);
+  --space-2xl: clamp(4.5rem, 4.3261rem + 0.8696vw, 5rem);
+  --space-3xl: clamp(6.75rem, 6.4891rem + 1.3043vw, 7.5rem);
+
+  --space-3xs-2xs: clamp(0.3125rem, 0.2038rem + 0.5435vw, 0.625rem);
+  --space-2xs-xs: clamp(0.5625rem, 0.4321rem + 0.6522vw, 0.9375rem);
+  --space-xs-sm: clamp(0.875rem, 0.7446rem + 0.6522vw, 1.25rem);
+  --space-s-m: clamp(1.125rem, 0.8641rem + 1.3043vw, 1.875rem);
+  --space-md-lg: clamp(1.6875rem, 1.4049rem + 1.413vw, 2.5rem);
+  --space-lg-xl: clamp(2.25rem, 1.7283rem + 2.6087vw, 3.75rem);
+  --space-xl-2xl: clamp(3.375rem, 2.8098rem + 2.8261vw, 5rem);
+  --space-2xl-3xl: clamp(4.5rem, 3.4565rem + 5.2174vw, 7.5rem);
+
+  --rounded-sm: 6px;
+  --rounded-md: 10px;
+  --rounded-lg: 14px;
+  --rounded-xl: 18px;
+  --rounded-full: 9999px;
+}
+
+/* Dark theme (Eyu Neutral Zinc) */
+:root {
+  --color-primary: #3f3f46;
+  --color-primary-variant: #fafafa;
+  --color-primary-hover: #52525b;
+  --color-accent: #e4e4e7;
+  --color-white: #fafafa;
+  --color-black: #09090b;
+
+  --color-surface: #09090b;
+  --color-surface-variant: #111113;
+  --color-surface-high: #111113;
+  --color-surface-high-hover: #18181b;
+  --color-surface-higher: #18181b;
+  --color-surface-higher-hover: #27272a;
+
+  --color-on-surface: #d4d4d8;
+  --color-on-surface-high: #e4e4e7;
+  --color-on-surface-higher: #fafafa;
+
+  --color-border: #27272a;
+  --color-border-hover: #3f3f46;
+  --color-border-selected: #52525b;
+
+  --color-success: #22c55e;
+  --color-error: #f87171;
+  --color-warning: #eab308;
+  --color-info: #60a5fa;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 6px 18px -4px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+
+  --filter-invert: 0;
+  --subpage-shade-x-color: var(--color-surface);
+  --subpage-title-shade: none;
+  --surface-shade: none;
+}
+
+/* Light theme (Eyu Neutral Zinc) */
+html.theme-light {
+  --color-primary: #18181b;
+  --color-primary-variant: #18181b;
+  --color-primary-hover: #27272a;
+  --color-accent: #18181b;
+
+  --color-surface: #fafafa;
+  --color-surface-variant: #f4f4f5;
+  --color-surface-high: #ffffff;
+  --color-surface-high-hover: #f4f4f5;
+  --color-surface-higher: #f4f4f5;
+  --color-surface-higher-hover: #e4e4e7;
+
+  --color-on-surface: #52525b;
+  --color-on-surface-high: #27272a;
+  --color-on-surface-higher: #09090b;
+
+  --color-border: #e4e4e7;
+  --color-border-hover: #c8c8ce;
+  --color-border-selected: #a1a1aa;
+
+  --color-success: #15803d;
+  --color-error: #dc2626;
+  --color-warning: #ca8a04;
+  --color-info: #2563eb;
+
+  --shadow-1: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --shadow-2: 0 4px 12px -2px rgba(9, 9, 11, 0.06);
+  --shadow-3: 0 8px 24px -6px rgba(9, 9, 11, 0.08);
+
+  --filter-invert: 1;
+  --subpage-shade-x-color: var(--color-surface);
+  --subpage-title-shade: none;
+  --surface-shade: none;
+}
