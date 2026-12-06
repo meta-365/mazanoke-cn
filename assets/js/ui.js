@@ -43,8 +43,14 @@ function storeConfigFormDebounce() {
 
 function restoreConfigForm() {
   // Restore form fields values from local storage.
-  const configForm = JSON.parse(localStorage.getItem("configForm"));
-  if (configForm) {
+  let configForm = null;
+  try {
+    const raw = localStorage.getItem("configForm");
+    if (raw) configForm = JSON.parse(raw);
+  } catch {
+    localStorage.removeItem("configForm");
+  }
+  if (configForm && typeof configForm === "object") {
     setQuality(configForm.quality);
     setLimitDimensions(configForm.limitDimensions);
     setWeightUnit(configForm.limitWeightUnit);
@@ -57,11 +63,12 @@ function restoreConfigForm() {
 
 function setCompressMethod(value) {
   // Form group: Optimization method.
-  const compressMethod = value;
-
-  document.querySelector(
-    `input[name="compressMethod"][value="${compressMethod}"]`
-  ).checked = true;
+  const input =
+    document.querySelector(`input[name="compressMethod"][value="${CSS.escape(String(value || ""))}"]`) ||
+    document.querySelector('input[name="compressMethod"]');
+  if (!input) return;
+  const compressMethod = input.value;
+  input.checked = true;
 
   document
     .querySelectorAll("#compressMethodGroup .button-card-radio")
@@ -69,47 +76,45 @@ function setCompressMethod(value) {
       el.classList.remove("button-card-radio--is-selected");
     });
 
-  document
-    .querySelector(
-      `#compressMethodGroup input[name="compressMethod"][value="${compressMethod}"]`
-    )
-    .closest(".button-card-radio")
-    .classList.add("button-card-radio--is-selected");
+  const card = input.closest(".button-card-radio");
+  if (card) card.classList.add("button-card-radio--is-selected");
 
-    if (compressMethod === "limitWeight") {
-      ui.groups.limitWeight.classList.remove("hidden");
-      ui.groups.quality.classList.add("hidden");
-    }
-    else {
-      ui.groups.limitWeight.classList.add("hidden");
-      ui.groups.quality.classList.remove("hidden");
-    }
+  if (compressMethod === "limitWeight") {
+    ui.groups.limitWeight.classList.remove("hidden");
+    ui.groups.quality.classList.add("hidden");
+  } else {
+    ui.groups.limitWeight.classList.add("hidden");
+    ui.groups.quality.classList.remove("hidden");
+  }
 
   storeConfigFormDebounce();
 }
 
 function setDimensionMethod(value) {
   // Form group: Dimensions method.
-  document.querySelector(
-    `input[name="dimensionMethod"][value="${value}"]`
-  ).checked = true;
+  const input =
+    document.querySelector(`input[name="dimensionMethod"][value="${CSS.escape(String(value || ""))}"]`) ||
+    document.querySelector('input[name="dimensionMethod"]');
+  if (!input) return;
+  const dimMethod = input.value;
+  input.checked = true;
   document
     .querySelectorAll("#dimensionsMethodGroup .button-card-radio")
     .forEach((el) => {
       el.classList.remove("button-card-radio--is-selected");
     });
-  document
-    .querySelector(`input[name="dimensionMethod"][value="${value}"]`)
-    .closest(".button-card-radio")
-    .classList.add("button-card-radio--is-selected");
+  const card = input.closest(".button-card-radio");
+  if (card) card.classList.add("button-card-radio--is-selected");
 
   const resizeDimensionsField = document.getElementById(
     "resizeDimensionsField"
   );
-  if (value === "limit") {
-    resizeDimensionsField.classList.remove("hidden");
-  } else {
-    resizeDimensionsField.classList.add("hidden");
+  if (resizeDimensionsField) {
+    if (dimMethod === "limit") {
+      resizeDimensionsField.classList.remove("hidden");
+    } else {
+      resizeDimensionsField.classList.add("hidden");
+    }
   }
 
   storeConfigFormDebounce();

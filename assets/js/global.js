@@ -2,7 +2,6 @@ window.app = window.app || {};
 
 app.ui = {
   dialogs: {
-    installPWA: document.getElementById("installPWADialog"),
     updateToast: document.getElementById("updateToast"),
     updateToastRefreshButton: document.getElementById("updateToastRefreshButton"),
   },
@@ -35,7 +34,6 @@ app.ui = {
     downloadAllBtn: document.getElementById("downloadAllImagesButton"),
     subpageOutput: document.getElementById("subpageOutput"),
     imageCount: document.getElementById("compressedImageCount"),
-    outputFileType: 'image/png',
   },
   actions: {
     abort: document.getElementById("compressAbort"),
@@ -134,7 +132,10 @@ function loadVendorScript(src) {
       script.dataset.loaded = 'true';
       resolve();
     };
-    script.onerror = () => reject(new Error(`Failed to load ${src}`));
+    script.onerror = () => {
+      script.remove();
+      reject(new Error(`Failed to load ${src}`));
+    };
     document.head.appendChild(script);
   });
 }
@@ -148,7 +149,12 @@ app.lib = {
   loadHeicTo() {
     if (window.HeicTo) return Promise.resolve(window.HeicTo);
     if (!heicToPromise) {
-      heicToPromise = loadVendorScript('./assets/vendor/heic-to.js').then(() => window.HeicTo);
+      heicToPromise = loadVendorScript('./assets/vendor/heic-to.js')
+        .then(() => window.HeicTo)
+        .catch((err) => {
+          heicToPromise = null;
+          throw err;
+        });
     }
     return heicToPromise;
   },
@@ -157,7 +163,12 @@ app.lib = {
       libheifPromise = (typeof window.libheif === 'function'
         ? Promise.resolve()
         : loadVendorScript('./assets/vendor/libheif.js')
-      ).then(() => window.libheif());
+      )
+        .then(() => window.libheif())
+        .catch((err) => {
+          libheifPromise = null;
+          throw err;
+        });
     }
     return libheifPromise;
   },

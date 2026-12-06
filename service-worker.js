@@ -1,11 +1,13 @@
-const APP_VERSION = 'v1.2.5';
+const APP_VERSION = 'v1.2.6';
 const CACHE_VERSION = APP_VERSION;
 const CACHE_NAME = `mazanoke-cache-${CACHE_VERSION}`;
 const SHARED_ASSETS = ['/design-system.css', '/theme-init.js', '/shared-shell.js'];
-const urlsToCache = [
+const SHELL_URLS = [
   '/design-system.css?v=20261208',
   '/theme-init.js?v=20261204',
-  '/shared-shell.js?v=20261209',
+  '/shared-shell.js?v=20261217',
+];
+const CORE_URLS = [
   './',
   './index.html',
   './manifest.json',
@@ -17,12 +19,12 @@ const urlsToCache = [
   './assets/vendor/png2ico.js',
   './assets/vendor/utif.js',
   './assets/vendor/jszip.js',
-  './assets/js/global.js?v=1.2.2',
-  './assets/js/utilities.js?v=1.2.2',
+  './assets/js/global.js?v=1.2.6',
+  './assets/js/utilities.js?v=1.2.6',
   './assets/js/helpers.js?v=1.2.2',
-  './assets/js/ui.js?v=1.2.2',
-  './assets/js/compression.js?v=1.2.2',
-  './assets/js/download.js?v=1.2.2',
+  './assets/js/ui.js?v=1.2.6',
+  './assets/js/compression.js?v=1.2.6',
+  './assets/js/download.js?v=1.2.6',
   './assets/js/presets.js?v=1.2.2',
   './assets/js/compare.js?v=1.2.2',
   './assets/js/events.js?v=1.2.2',
@@ -36,7 +38,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(urlsToCache))
+      .then(async (cache) => {
+        await cache.addAll(CORE_URLS);
+        await Promise.allSettled(SHELL_URLS.map((url) => cache.add(url)));
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -67,7 +72,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request))
+        .catch(async () => (await caches.match(event.request)) || new Response('', { status: 503 }))
     );
   } else {
     event.respondWith(
@@ -80,7 +85,7 @@ self.addEventListener('fetch', (event) => {
             }
             return networkResponse;
           })
-          .catch(() => cachedResponse);
+          .catch(() => cachedResponse || new Response('', { status: 503 }));
         return cachedResponse || fetchPromise;
       })
     );

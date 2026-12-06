@@ -3,7 +3,6 @@ function isFileTypeSupported(fileType, file) {
 
   if (isHeicExt(file)) {
     fileType = "image/heic";
-    ui.outputFileType = "image/heic";
   }
 
   const supportedFileTypes = [
@@ -88,9 +87,6 @@ function defaultConversionMapping(mimeType) {
     "image/x-adobe-dng": "image/png",
   };
 
-  console.log('Input mimeType ', mimeType);
-  console.log('Mapped mimeType ', conversionMap[mimeType]);
-
   return conversionMap[mimeType] || mimeType;
 }
 
@@ -98,12 +94,6 @@ function isHeicExt(file) {
   // Checks if file name ending with `.heic` or `.heif`.
   const fileName = file.name.toLowerCase();
   return fileName.endsWith('.heic') || fileName.endsWith('.heif');
-}
-
-function isFileExt(file, extension = "") {
-  // Checks if file name ending with the passed string argument.
-  const fileName = file.name.toLowerCase();
-  return fileName.endsWith(`.${extension}`);
 }
 
 /**
@@ -132,10 +122,7 @@ function getFileType(file) {
     // User has not selected a file format, use the input image's file type.
     selectedFormat = inputFileType;
     inputFileExtension = mimeToExtension(inputFileType) || "";
-
-    console.log("inputFileExtension: ", inputFileExtension);
     outputFileExtension = mimeToExtension(defaultConversionMapping(inputFileType));
-    console.log("outputFileExtension: ", outputFileExtension);
   }
 
   return {
@@ -148,11 +135,10 @@ function getFileType(file) {
 
 function updateFileExtension(originalName, fileExtension, selectedFormat) {
   const baseName = originalName.replace(/\.[^/.]+$/, "");
-  const newExtension = selectedFormat
-    ? mimeToExtension(fileExtension)
+  const newExtension = selectedFormat && String(selectedFormat).startsWith("image/")
+    ? mimeToExtension(selectedFormat)
     : fileExtension;
 
-  console.log('New image extension: ', newExtension);
   return `${baseName}.${newExtension}`;
 }
 
@@ -192,7 +178,9 @@ function validateWeight(value, unit = "MB") {
     return {value: null, message}
   }
   else if (value < min) {
-    const message = `Minimum file size is ${min * 1000}KB or ${max}MB.`;
+    const message = unit.toUpperCase() === "KB"
+      ? `Minimum file size is ${min}KB.`
+      : `Minimum file size is ${min}MB.`;
     return {value: min, message}
   }
   else if (value > max) {
@@ -242,7 +230,7 @@ function getAdjustedDimensions({ imageBlob, width, height }, desiredLimitDimensi
   // Adjusts image dimensions to prevent the short edge from being 0.
   // Calculates the minimum long edge based on a 1px short edge while keeping aspect ratio.
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const compute = (w, h) => {
       if (!w || !h) return resolve(undefined);
       const shortEdge = Math.min(w, h);
@@ -254,21 +242,13 @@ function getAdjustedDimensions({ imageBlob, width, height }, desiredLimitDimensi
     if (typeof width === 'number' && typeof height === 'number') {
       compute(width, height);
     } else if (imageBlob instanceof Blob) {
-      getImageDimensions(imageBlob).then(({ outputImageWidth, outputImageHeight }) => {
-        compute(outputImageWidth, outputImageHeight);
-      });
+      getImageDimensions(imageBlob)
+        .then(({ outputImageWidth, outputImageHeight }) => {
+          compute(outputImageWidth, outputImageHeight);
+        })
+        .catch(reject);
     } else {
       resolve(undefined);
     }
   });
-}
-
-
-function debugBlobImageOutput(blob) {
-  const blobURL = URL.createObjectURL(blob);
-  const img = document.createElement("img");
-  img.src = blobURL;
-  img.style.maxWidth = "100%";
-  img.style.display = "block";
-  document.body.prepend(img);
 }

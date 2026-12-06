@@ -204,10 +204,6 @@ svg {
   gap: var(--space-2xs);
 }
 
-#installPWAPrompt {
-  padding: var(--space-2xs) var(--space-sm);
-}
-
 .content {
   max-width: var(--content-width);
   padding-left: var(--content-width-gutter);

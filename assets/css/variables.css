@@ -66,7 +66,7 @@
   --rounded-full: 9999px;
 }
 
-/* Dark theme (Eyu Neutral Zinc) */
+/* Dark theme (Neutral Zinc) */
 :root {
   --color-primary: #3f3f46;
   --color-primary-variant: #fafafa;
@@ -105,7 +105,7 @@
   --surface-shade: none;
 }
 
-/* Light theme (Eyu Neutral Zinc) */
+/* Light theme (Neutral Zinc) */
 html.theme-light {
   --color-primary: #18181b;
   --color-primary-variant: #18181b;

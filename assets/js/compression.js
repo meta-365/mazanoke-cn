@@ -40,13 +40,15 @@ async function compressImageQueue() {
   const file = state.compressQueue[0];
   const i = state.compressProcessedCount;
 
-  console.log('Input file: ', file);
-
   if (!isFileTypeSupported(file.type, file)) {
     console.error(`Unsupported file type: ${file.type}. Skipping "${file.name}".`);
     ui.progress.text.innerHTML = `不支持的文件 "<div class='progress-file-name'>${escapeHtml(file.name)}</div>"`;
+    state.compressProcessedCount++;
     state.compressQueue.shift();
-    await compressImageQueue();
+    resetCompressionState(state.compressProcessedCount === state.compressQueueTotal);
+    if (state.compressProcessedCount < state.compressQueueTotal) {
+      await compressImageQueue();
+    }
     return;
   }
 
@@ -112,17 +114,9 @@ async function compressImageQueue() {
       state.fileProgressMap,
       state.compressQueueTotal
     );
-    const fileNameShort =
-      fileName.length > 15 ? fileName.slice(0, 12) + "..." : fileName;
-    state.fileProgressMap[index] = p;
-
-    ui.progress.queueCount.textContent = `${
-      state.compressProcessedCount + 1
-    } / ${state.compressQueueTotal}`;
     ui.progress.text.dataset.progress = overallProgress;
     ui.progress.text.innerHTML = `优化中 "<div class='progress-file-name'>${escapeHtml(fileName)}</div>"`;
     ui.progress.bar.style.width = overallProgress + "%";
-    console.log(`优化中 "${fileNameShort}" (${overallProgress}%)`);
 
     if (p === 100 && state.compressProcessedCount === state.compressQueueTotal - 1) {
       ui.progress.text.innerHTML = `
@@ -131,7 +125,7 @@ async function compressImageQueue() {
             <svg height="16" stroke-linejoin="round" viewBox="0 0 16 16" width="16" style="color: currentcolor;"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5 8C14.5 11.5899 11.5899 14.5 8 14.5C4.41015 14.5 1.5 11.5899 1.5 8C1.5 4.41015 4.41015 1.5 8 1.5C11.5899 1.5 14.5 4.41015 14.5 8ZM16 8C16 12.4183 12.4183 16 8 16C3.58172 16 0 12.4183 0 8C0 3.58172 3.58172 0 8 0C12.4183 0 16 3.58172 16 8ZM11.5303 6.53033L12.0607 6L11 4.93934L10.4697 5.46967L6.5 9.43934L5.53033 8.46967L5 7.93934L3.93934 9L4.46967 9.53033L5.96967 11.0303C6.26256 11.3232 6.73744 11.3232 7.03033 11.0303L11.5303 6.53033Z" fill="currentColor"></path></svg>
             <span>完成！</span>
           </div>
-        <div>
+        </div>
       `;
     }
   }
@@ -146,8 +140,6 @@ async function createCompressionOptions(currentProgress, file) {
 
   selectedFormat = resolveFinalFormat(inputFileType, selectedFormat);
   const limitDimensions = await getLimitDimensions(file, dimensionMethod);
-
-  console.log("Input image file size: ", (file.size / 1024 / 1024).toFixed(3), "MB");
 
   const origMB = Math.max(file.size / 1024 / 1024, 0.01);
   const qualityMaxMB = quality >= 0.92 ? Math.max(origMB * 1.8, 2) : origMB;
@@ -167,7 +159,6 @@ async function createCompressionOptions(currentProgress, file) {
     options.signal = state.controller.signal;
   }
 
-  console.log("Settings:", options);
   return options;
 }
 
@@ -192,7 +183,6 @@ async function preProcessImage(file) {
 }
 
 async function preProcessHeic(file) {
-  console.log("Preprocessing HEIC image...");
   const heicTo = await lib.loadHeicTo();
   const image = await heicTo({
     blob: file,
@@ -203,7 +193,6 @@ async function preProcessHeic(file) {
 }
 
 async function preProcessAvif(file) {
-  console.log("Preprocessing AVIF image...");
   const image = await lib.imageCompression(file, config.avifPreProcessOptions);
   return { preProcessedImage: image, preProcessedNewFileType: "image/jpeg" };
 }
@@ -215,6 +204,9 @@ async function preProcessIco(file) {
   }
 
   const parsedIco = await lib.icoJs.parseICO(arrayBuffer, "image/png");
+  if (!parsedIco || !parsedIco[0]) {
+    throw new Error("无法解析 ICO 图标数据");
+  }
   const rawImage = parsedIco[0];
   const blob = await decodeImageBufferToBlob(rawImage.buffer, "image/png", 1);
   return { preProcessedImage: blob, preProcessedNewFileType: "image/png" };
@@ -223,15 +215,21 @@ async function preProcessIco(file) {
 async function preProcessTiff(file) {
   const arrayBuffer = await file.arrayBuffer();
   const ifds = lib.utif.decode(arrayBuffer);
+  if (!ifds || !ifds[0]) {
+    throw new Error("无效的 TIFF 图像目录");
+  }
   lib.utif.decodeImage(arrayBuffer, ifds[0]);
+  const w = ifds[0].width;
+  const h = ifds[0].height;
+  if (!w || !h || w * h > 100_000_000) {
+    throw new Error("TIFF 尺寸异常或超过 1 亿像素限制");
+  }
   const rgba = lib.utif.toRGBA8(ifds[0]);
-  const parsedTiff = await encodeImageRgbaToBlob(rgba, ifds[0].width, ifds[0].height, "image/png", 1);
+  const parsedTiff = await encodeImageRgbaToBlob(rgba, w, h, "image/png", 1);
   return { preProcessedImage: parsedTiff, preProcessedNewFileType: "image/png" };
 }
 
 async function postProcessImage(file, selectedFormat, dimensions) {
-  console.log('Post-processing...');
-
   if (selectedFormat === "image/vnd.microsoft.icon" || selectedFormat === "image/x-icon") {
     // Convert the compressed image to ICO.
     file = await postProcessToIco(file);
@@ -250,6 +248,7 @@ async function postProcessToIco(pngFile) {
     if (msg) {
       alert("转换为 ICO 失败: " + msg);
     }
+    throw e instanceof Error ? e : new Error(msg || "转换为 ICO 失败");
   }
 }
 
@@ -267,6 +266,8 @@ function decodeImageBufferToBlob(buffer, outputType = 'image/png', quality = 1) 
       ctx.drawImage(img, 0, 0);
       canvas.toBlob((resultBlob) => {
         URL.revokeObjectURL(url);
+        canvas.width = 0;
+        canvas.height = 0;
         if (resultBlob) resolve(resultBlob);
         else reject(new Error('Failed to create blob'));
       }, outputType, quality);
@@ -290,6 +291,8 @@ function encodeImageRgbaToBlob(rgba, width, height, outputType = 'image/png', qu
     const imageData = new ImageData(new Uint8ClampedArray(rgba), width, height);
     ctx.putImageData(imageData, 0, 0);
     canvas.toBlob(blob => {
+      canvas.width = 0;
+      canvas.height = 0;
       if (blob) resolve(blob);
       else reject(new Error('Failed to create blob'));
     }, outputType, quality);
@@ -304,13 +307,24 @@ async function getLimitDimensions(file, dimensionMethod) {
   if (["image/heif", "image/heic"].includes(file.type) || isHeicExt(file)) {
     const buffer = await file.arrayBuffer();
     const { HeifDecoder } = await lib.loadLibheif();
-    const img = new HeifDecoder().decode(buffer)[0];
-    return await getAdjustedDimensions({ width: img.get_width(), height: img.get_height() }, limit);
+    const decoded = new HeifDecoder().decode(buffer);
+    const img = decoded && decoded[0];
+    if (!img) {
+      throw new Error("无法解析 HEIC/HEIF 图像尺寸");
+    }
+    try {
+      return await getAdjustedDimensions({ width: img.get_width(), height: img.get_height() }, limit);
+    } finally {
+      if (typeof img.free === "function") img.free();
+    }
   }
 
   if (file.type === "image/tiff") {
     const buffer = await file.arrayBuffer();
     const ifds = lib.utif.decode(buffer);
+    if (!ifds || !ifds[0]) {
+      throw new Error("无效的 TIFF 图像目录");
+    }
     lib.utif.decodeImage(buffer, ifds[0]);
     return await getAdjustedDimensions({ width: ifds[0].width, height: ifds[0].height }, limit);
   }
@@ -435,7 +449,7 @@ function resetCompressionState(isAllProcessed, aborted) {
     setTimeout(() => {
       // Delay state reset to allow "Done" message to remain 
       resetUI();
-      state.isCompressing = false;
+      resetState();
     }, 1000);
     return;
   }

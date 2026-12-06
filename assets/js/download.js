@@ -116,35 +116,54 @@ function revokeOutputRecord(elementId) {
   state.outputItems.delete(elementId);
 }
 
+function animateAndFinalizeRemoval(targetEl, callback) {
+  let completed = false;
+  let timerId = null;
+  const finish = () => {
+    if (completed) return;
+    completed = true;
+    if (timerId !== null) clearTimeout(timerId);
+    targetEl.removeEventListener("animationend", finish);
+    callback();
+  };
+  const reducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || document.hidden) {
+    finish();
+    return;
+  }
+  targetEl.addEventListener("animationend", finish, { once: true });
+  timerId = setTimeout(finish, 400);
+}
+
 async function deleteImage(elementId) {
   if (!elementId) { return }
   const image = document.getElementById(elementId);
   if (!image) { return }
   image.style.pointerEvents = "none";
   image.classList.add("fade-out-shrink");
-  await updateImageCounter(-1).then(() => {
-    image.addEventListener("animationend", () => {
-      revokeOutputRecord(elementId);
-      image.remove();
-      updateOutputEmptyState();
-    }, { once: true });
+  await updateImageCounter(-1);
+  animateAndFinalizeRemoval(image, () => {
+    revokeOutputRecord(elementId);
+    image.remove();
+    updateOutputEmptyState();
   });
 }
 
 async function deleteAllImages() {
   ui.output.content.style.overflow = "hidden";
   ui.output.content.classList.add("fade-out-shrink");
-  await updateImageCounter(0, true).then(() => {
-    ui.output.content.addEventListener("animationend", () => {
-      if (state.outputItems) {
-        for (const id of Array.from(state.outputItems.keys())) {
-          revokeOutputRecord(id);
-        }
+  await updateImageCounter(0, true);
+  animateAndFinalizeRemoval(ui.output.content, () => {
+    if (state.outputItems) {
+      for (const id of Array.from(state.outputItems.keys())) {
+        revokeOutputRecord(id);
       }
-      ui.output.content.innerHTML = "";
-      updateOutputEmptyState();
-      ui.output.content.style.overflow = "";
-      ui.output.content.classList.remove("fade-out-shrink");
-    }, { once: true });
+    }
+    ui.output.content.innerHTML = "";
+    updateOutputEmptyState();
+    ui.output.content.style.overflow = "";
+    ui.output.content.classList.remove("fade-out-shrink");
   });
 }
