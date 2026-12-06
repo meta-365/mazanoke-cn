@@ -1,4 +1,4 @@
-const APP_VERSION = 'v1.2.6';
+const APP_VERSION = 'v1.2.7';
 const CACHE_VERSION = APP_VERSION;
 const CACHE_NAME = `mazanoke-cache-${CACHE_VERSION}`;
 const SHARED_ASSETS = ['/design-system.css', '/theme-init.js', '/shared-shell.js'];
@@ -28,7 +28,7 @@ const CORE_URLS = [
   './assets/js/presets.js?v=1.2.2',
   './assets/js/compare.js?v=1.2.2',
   './assets/js/events.js?v=1.2.2',
-  './assets/js/pwa.js?v=1.2.3',
+  './assets/js/pwa.js?v=1.2.4',
   './assets/images/android-chrome-192x192.png',
   './assets/images/android-chrome-512x512.png',
   './assets/images/apple-touch-icon.png',
@@ -36,13 +36,10 @@ const CORE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then(async (cache) => {
-        await cache.addAll(CORE_URLS);
-        await Promise.allSettled(SHELL_URLS.map((url) => cache.add(url)));
-      })
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_URLS);
+      await Promise.allSettled(SHELL_URLS.map((url) => cache.add(url)));
+    })
   );
 });
 

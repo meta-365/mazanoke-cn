@@ -20,12 +20,17 @@
   }
 
   if ('serviceWorker' in navigator) {
+    var userRequestedUpdate = false;
+
     function promptUpdate(registration) {
       if (updateToast) updateToast.classList.remove('hidden');
       if (updateToastRefreshButton) {
         updateToastRefreshButton.addEventListener('click', function () {
+          userRequestedUpdate = true;
           if (registration.waiting) {
             registration.waiting.postMessage('SKIP_WAITING');
+          } else {
+            window.location.reload();
           }
         }, { once: true });
       }
@@ -47,7 +52,7 @@
         var hadController = Boolean(navigator.serviceWorker.controller);
         var refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (!hadController || refreshing) return;
+          if (!hadController || !userRequestedUpdate || refreshing) return;
           refreshing = true;
           window.location.reload();
         });
