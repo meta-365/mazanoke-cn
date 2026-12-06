@@ -110,10 +110,14 @@ async function compressImageQueue() {
   }
 
   function currentProgress(p, index, fileName) {
+    state.fileProgressMap[index] = p;
     const overallProgress = calculateOverallProgress(
       state.fileProgressMap,
       state.compressQueueTotal
     );
+    ui.progress.queueCount.textContent = `${
+      state.compressProcessedCount + 1
+    } / ${state.compressQueueTotal}`;
     ui.progress.text.dataset.progress = overallProgress;
     ui.progress.text.innerHTML = `优化中 "<div class='progress-file-name'>${escapeHtml(fileName)}</div>"`;
     ui.progress.bar.style.width = overallProgress + "%";
